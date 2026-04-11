@@ -31,8 +31,8 @@ This project is a dashboard-based system designed to manage scholarship students
 ### Student Details
 ![Student Details](assets/student.png)
 
-### Reports Page
-![Reports](assets/ReportsAlerts.png)
+### Reports / Alerts
+![Reports](assets/ReportAlerts.png)
 
 ---
 
