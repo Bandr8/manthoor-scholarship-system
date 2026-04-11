@@ -1,23 +1,52 @@
-# 🎓 Manthoor Scholarship Students Tracking System
+# 🎓 Manthoor - Scholarship Students Tracking System
 
-A front-end system for tracking scholarship students around the world.
+A modern front-end web application for tracking and managing scholarship students around the world.
 
-## 🚀 Features
-- Student management dashboard
-- Search and filter system
-- Status tracking (Active / Completed / Paused)
-- Reports page
-- Alerts system
-- Calculator tool
-- Local storage data handling
+---
+
+## 🚀 Overview
+This project is a dashboard-based system designed to manage scholarship students efficiently, allowing tracking of their academic status, universities, and personal data in a clean UI.
+
+---
+
+## ✨ Features
+- 👨‍🎓 Student management dashboard
+- 🔍 Advanced search and filtering system
+- 📊 Status tracking (Active / Completed / Paused)
+- 📈 Reports & analytics page
+- 🔔 Alerts system
+- 🧮 Built-in calculator tool
+- 💾 LocalStorage-based data handling (no backend)
+
+---
+
+## 📸 Project Screenshots
+
+### Dashboard
+![Dashboard](assets/dashboard.png)
+
+### Add Student
+![Add Student](assets/addStudents.png)
+
+### Student Details
+![Student Details](assets/student.png)
+
+### Reports Page
+![Reports](assets/ReportsAlerts.png)
+
+---
 
 ## 💻 Tech Stack
 - HTML5
 - CSS3
-- JavaScript
+- JavaScript (Vanilla)
 
-## 📌 Purpose
-This project simulates a scholarship tracking system used to manage students studying abroad.
+---
+
+## 🎯 Purpose
+This project was built to simulate a real-world scholarship tracking system and demonstrate front-end development skills including UI design, data handling, and user interaction.
+
+---
 
 ## 👨‍💻 Author
 Bandar Alsumari

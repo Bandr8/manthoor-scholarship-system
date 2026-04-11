@@ -1,223 +1,173 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منظور | المبتعثون</title>
-<link rel="stylesheet" href="css/style.css">
-
-<!-- PDF -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-<style>
-.highlight { background: rgba(240,192,64,0.3); padding:2px 4px; border-radius:4px; }
-th { cursor:pointer; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظور | المبتعثون</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-<!-- حماية -->
-<script>
-if(localStorage.getItem("auth") !== "true"){
-  window.location.href = "login.html";
-}
-</script>
-
 <nav>
-<div class="nav-logo">منظور <span>· Manthoor</span></div>
-<ul class="nav-links">
-<li><a href="index.html">🏠 الرئيسية</a></li>
-<li><a href="students.html" class="active">👨‍🎓 المبتعثون</a></li>
-<li><a href="add.html">➕ إضافة</a></li>
-<li><a href="reports.html">📊 التقارير</a></li>
-<li><a href="alerts.html">🔔 التنبيهات</a></li>
-<li><a href="calculator.html">🧮 الحاسبة</a></li>
-</ul>
+  <div class="nav-logo">منظور <span>· Manthoor</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">🏠 الرئيسية</a></li>
+    <li><a href="students.html" class="active">👨‍🎓 المبتعثون</a></li>
+    <li><a href="add.html">➕ إضافة</a></li>
+    <li><a href="reports.html">📊 التقارير</a></li>
+    <li><a href="alerts.html">🔔 التنبيهات</a></li>
+    <li><a href="calculator.html">🧮 الحاسبة</a></li>
+  </ul>
 </nav>
 
 <div class="page-header">
-<h1>👨‍🎓 المبتعثون</h1>
-<p>إدارة وتتبع جميع المبتعثين</p>
+  <h1>👨‍🎓 المبتعثون</h1>
+  <p>إدارة وتتبع جميع المبتعثين المسجلين في النظام</p>
 </div>
 
 <div class="main-content">
 
-<div class="search-bar">
-<input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterStudents()">
+  <!-- DASHBOARD -->
+  <div class="dashboard-cards">
+    <div class="dash-card">
+      <h3 id="totalStudents">0</h3>
+      <p>إجمالي المبتعثين</p>
+    </div>
 
-<button onclick="exportCSV()" class="btn btn-secondary">📥 CSV</button>
-<button onclick="exportPDF()" class="btn btn-secondary">📄 PDF</button>
+    <div class="dash-card">
+      <h3 id="activeStudents">0</h3>
+      <p>قيد الدراسة</p>
+    </div>
+
+    <div class="dash-card">
+      <h3 id="completedStudents">0</h3>
+      <p>أتموا الدراسة</p>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="🔍 ابحث..." oninput="filterStudents()">
+
+    <select id="statusFilter" onchange="filterStudents()">
+      <option value="">كل الحالات</option>
+      <option value="active">قيد الدراسة</option>
+      <option value="completed">أتم الدراسة</option>
+      <option value="paused">موقف مؤقت</option>
+    </select>
+
+    <select id="countryFilter" onchange="filterStudents()">
+      <option value="">كل الدول</option>
+    </select>
+
+    <a href="add.html"><button class="btn btn-primary">➕ إضافة</button></a>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الاسم</th>
+          <th>الجامعة</th>
+          <th>الدولة</th>
+          <th>التخصص</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="studentsTable"></tbody>
+    </table>
+  </div>
+
 </div>
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">قائمة المبتعثين</div>
-<span class="stat-badge badge-info" id="countLabel">0</span>
-</div>
-
-<table>
-<thead>
-<tr>
-<th onclick="sortTable('name')">الاسم</th>
-<th onclick="sortTable('university')">الجامعة</th>
-<th onclick="sortTable('country')">الدولة</th>
-<th>التخصص</th>
-<th>التقييم</th>
-<th>إجراءات</th>
-</tr>
-</thead>
-<tbody id="studentsTable"></tbody>
-</table>
-
-<div id="pagination" style="margin-top:15px;"></div>
-
-</div>
-</div>
+<script src="js/app.js"></script>
 
 <script>
-
 let students = JSON.parse(localStorage.getItem('students')) || [];
 let filtered = [...students];
 
-let currentPage = 1;
-let perPage = 5;
+// countries
+const cf = document.getElementById('countryFilter');
+[...new Set(students.map(s => s.country))].forEach(c=>{
+  const o=document.createElement('option');
+  o.value=c; o.textContent=c;
+  cf.appendChild(o);
+});
+
+function updateDashboard(){
+  document.getElementById('totalStudents').innerText = students.length;
+  document.getElementById('activeStudents').innerText = students.filter(s=>s.status==='active').length;
+  document.getElementById('completedStudents').innerText = students.filter(s=>s.status==='completed').length;
+}
 
 function filterStudents(){
-const q = document.getElementById('searchInput').value.toLowerCase();
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const status=document.getElementById('statusFilter').value;
+  const country=document.getElementById('countryFilter').value;
 
-filtered = students.filter(s =>
-s.name.toLowerCase().includes(q) ||
-s.university.toLowerCase().includes(q) ||
-s.country.toLowerCase().includes(q)
-);
+  filtered = students.filter(s=>
+    (!q || s.name.toLowerCase().includes(q) || s.university.toLowerCase().includes(q)) &&
+    (!status || s.status===status) &&
+    (!country || s.country===country)
+  );
 
-currentPage = 1;
-renderTable(q);
+  renderTable();
 }
 
-function highlight(text,q){
-if(!q) return text;
-return text.replace(new RegExp(q,'gi'), m=>`<span class="highlight">${m}</span>`);
-}
+function renderTable(){
+  const tbody=document.getElementById('studentsTable');
 
-function renderTable(q=''){
-const start = (currentPage-1)*perPage;
-const pageData = filtered.slice(start, start+perPage);
+  if(!filtered.length){
+    tbody.innerHTML="<tr><td colspan='7'>لا توجد بيانات</td></tr>";
+    updateDashboard();
+    return;
+  }
 
-document.getElementById('countLabel').textContent = filtered.length;
+  tbody.innerHTML = filtered.map((s,i)=>`
+    <tr>
+      <td>${i+1}</td>
 
-const tbody = document.getElementById('studentsTable');
+      <td>
+        <div class="avatar">
+          ${s.name.charAt(0)}
+        </div>
+        ${s.name}
+      </td>
 
-tbody.innerHTML = pageData.map((s,i)=>`
-<tr draggable="true" ondragstart="dragStart(${start+i})" ondrop="dropRow(${start+i})" ondragover="event.preventDefault()">
+      <td>${s.university}</td>
+      <td>${s.country}</td>
+      <td>${s.major||'—'}</td>
 
-<td>
-<div style="display:flex;align-items:center;gap:10px;">
-<div style="width:35px;height:35px;border-radius:50%;background:#f0c040;
-display:flex;align-items:center;justify-content:center;color:black;">
-${s.name.charAt(0)}
-</div>
-${highlight(s.name,q)}
-</div>
-</td>
+      <td>
+        <span class="pill ${
+          s.status==='active'?'pill-active':
+          s.status==='completed'?'pill-done':'pill-pause'
+        }">
+        ${s.status==='active'?'قيد الدراسة':
+          s.status==='completed'?'أتم الدراسة':'موقف'}
+        </span>
+      </td>
 
-<td>${highlight(s.university,q)}</td>
-<td>${highlight(s.country,q)}</td>
-<td>${s.major || '—'}</td>
+      <td>
+        <button onclick="deleteStudent(${students.indexOf(s)})">حذف</button>
+      </td>
+    </tr>
+  `).join('');
 
-<td>
-${[1,2,3,4,5].map(n=>`
-<span onclick="rate(${start+i},${n})"
-style="cursor:pointer;color:${s.rating>=n?'gold':'gray'}">★</span>
-`).join('')}
-</td>
-
-<td>
-<button onclick="deleteStudent(${start+i})" class="btn btn-danger">حذف</button>
-</td>
-
-</tr>
-`).join('');
-
-renderPagination();
-}
-
-function rate(i,val){
-students[i].rating = val;
-localStorage.setItem('students', JSON.stringify(students));
-filterStudents();
-}
-
-let dragIndex;
-
-function dragStart(i){
-dragIndex = i;
-}
-
-function dropRow(i){
-const moved = students.splice(dragIndex,1)[0];
-students.splice(i,0,moved);
-
-localStorage.setItem('students', JSON.stringify(students));
-filterStudents();
+  updateDashboard();
 }
 
 function deleteStudent(i){
-if(confirm('حذف؟')){
-students.splice(i,1);
-localStorage.setItem('students', JSON.stringify(students));
-filterStudents();
-}
+  students.splice(i,1);
+  localStorage.setItem('students',JSON.stringify(students));
+  filtered=[...students];
+  renderTable();
 }
 
-function sortTable(key){
-filtered.sort((a,b)=> a[key].localeCompare(b[key]));
 renderTable();
-}
-
-function renderPagination(){
-let total = Math.ceil(filtered.length / perPage);
-let html = '';
-
-for(let i=1;i<=total;i++){
-html += `<button onclick="goPage(${i})">${i}</button>`;
-}
-
-document.getElementById('pagination').innerHTML = html;
-}
-
-function goPage(p){
-currentPage = p;
-renderTable();
-}
-
-function exportCSV(){
-let csv = "Name,University,Country\n";
-students.forEach(s=>{
-csv += `${s.name},${s.university},${s.country}\n`;
-});
-
-const blob = new Blob([csv]);
-const a = document.createElement('a');
-a.href = URL.createObjectURL(blob);
-a.download = "students.csv";
-a.click();
-}
-
-function exportPDF(){
-const { jsPDF } = window.jspdf;
-const doc = new jsPDF();
-
-students.forEach((s,i)=>{
-doc.text(`${i+1}- ${s.name} - ${s.university}`, 10, 10+(i*10));
-});
-
-doc.save("students.pdf");
-}
-
-filterStudents();
-
 </script>
 
 </body>

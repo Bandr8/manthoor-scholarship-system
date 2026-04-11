@@ -17,3 +17,7 @@ function statusClass(status) {
   return status === 'active'    ? 'pill-active' :
          status === 'completed' ? 'pill-done'   : 'pill-pause';
 }
+function exportHint(){
+  console.log("Manthoor system loaded 🚀");
+}
+exportHint();

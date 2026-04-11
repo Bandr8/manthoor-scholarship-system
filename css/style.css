@@ -513,3 +513,38 @@ tbody tr:hover {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .nav-links { display: none; }
 }
+.dashboard-cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.dash-card{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+  transition:0.3s;
+}
+
+.dash-card:hover{
+  transform:translateY(-5px);
+}
+
+.dash-card h3{
+  color:#f0c040;
+}
+
+.avatar{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:#f0c04033;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-left:8px;
+  font-weight:bold;
+}
