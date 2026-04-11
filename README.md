@@ -23,17 +23,16 @@ This project is a dashboard-based system designed to manage scholarship students
 ## 📸 Project Screenshots
 
 ### Dashboard
-![Dashboard](assets/dashboard.png)
+![Dashboard](./assets/dashboard.png)
 
 ### Add Student
-![Add Student](assets/addStudents.png)
+![Add Student](./assets/addStudents.png)
 
 ### Student Details
-![Student Details](assets/student.png)
+![Student Details](./assets/student.png)
 
 ### Reports / Alerts
-![Reports](assets/ReportAlerts.png)
-
+![Reports](./assets/ReportAlerts.png)
 ---
 
 ## 💻 Tech Stack
