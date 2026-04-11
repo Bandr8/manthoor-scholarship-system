@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظور | إضافة مبتعث</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">منظور <span>· Manthoor</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">🏠 الرئيسية</a></li>
+      <li><a href="students.html">👨‍🎓 المبتعثون</a></li>
+      <li><a href="add.html" class="active">➕ إضافة</a></li>
+      <li><a href="reports.html">📊 التقارير</a></li>
+      <li><a href="alerts.html">🔔 التنبيهات</a></li>
+      <li><a href="calculator.html">🧮 الحاسبة</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>➕ إضافة مبتعث جديد</h1>
+    <p>أدخل بيانات المبتعث الجديد بالكامل</p>
+  </div>
+
+  <div class="main-content">
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">البيانات الأساسية</div>
+        </div>
+
+        <div class="form-group">
+          <label>الاسم الكامل *</label>
+          <input type="text" id="name" placeholder="مثال: محمد عبدالله العمري">
+        </div>
+        <div class="form-group">
+          <label>الجامعة *</label>
+          <input type="text" id="university" placeholder="مثال: جامعة مانشستر">
+        </div>
+        <div class="form-group">
+          <label>الدولة *</label>
+          <input type="text" id="country" placeholder="مثال: المملكة المتحدة">
+        </div>
+        <div class="form-group">
+          <label>التخصص</label>
+          <input type="text" id="major" placeholder="مثال: هندسة البرمجيات">
+        </div>
+        <div class="form-group">
+          <label>الحالة *</label>
+          <select id="status">
+            <option value="active">قيد الدراسة</option>
+            <option value="completed">أتم الدراسة</option>
+            <option value="paused">موقف مؤقت</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">البيانات المالية والزمنية</div>
+        </div>
+
+        <div class="form-group">
+          <label>المستحق الشهري (ريال)</label>
+          <input type="number" id="allowance" placeholder="مثال: 8000">
+        </div>
+        <div class="form-group">
+          <label>تاريخ بدء الابتعاث</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="form-group">
+          <label>تاريخ انتهاء الابتعاث</label>
+          <input type="date" id="endDate">
+        </div>
+        <div class="form-group">
+          <label>ملاحظات</label>
+          <textarea id="notes" rows="4" placeholder="أي ملاحظات إضافية..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:8px;">
+          <button class="btn btn-primary" style="flex:1" onclick="addStudent()">
+            ✅ حفظ المبتعث
+          </button>
+          <button class="btn btn-secondary" onclick="clearForm()">
+            🗑️ مسح
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div id="successMsg" style="display:none;" class="card">
+      <div style="text-align:center; padding:20px;">
+        <div style="font-size:48px; margin-bottom:12px;">🎉</div>
+        <div style="font-size:18px; color:white; font-weight:600; margin-bottom:8px;">
+          تمت الإضافة بنجاح!
+        </div>
+        <div style="color:rgba(255,255,255,0.5); margin-bottom:20px;">
+          تم حفظ بيانات المبتعث في النظام
+        </div>
+        <div style="display:flex; gap:12px; justify-content:center;">
+          <a href="students.html">
+            <button class="btn btn-primary">عرض قائمة المبتعثين</button>
+          </a>
+          <button class="btn btn-secondary" onclick="addAnother()">إضافة آخر</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    function addStudent() {
+      const name       = document.getElementById('name').value.trim();
+      const university = document.getElementById('university').value.trim();
+      const country    = document.getElementById('country').value.trim();
+      const major      = document.getElementById('major').value.trim();
+      const status     = document.getElementById('status').value;
+      const allowance  = document.getElementById('allowance').value;
+      const startDate  = document.getElementById('startDate').value;
+      const endDate    = document.getElementById('endDate').value;
+      const notes      = document.getElementById('notes').value.trim();
+
+      if (!name || !university || !country) {
+        alert('⚠️ يرجى ملء الحقول المطلوبة: الاسم، الجامعة، الدولة');
+        return;
+      }
+
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      students.push({ name, university, country, major,
+                      status, allowance, startDate, endDate, notes });
+      localStorage.setItem('students', JSON.stringify(students));
+
+      document.getElementById('successMsg').style.display = 'block';
+      document.getElementById('successMsg').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function clearForm() {
+      ['name','university','country','major','allowance',
+       'startDate','endDate','notes'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('status').value = 'active';
+    }
+
+    function addAnother() {
+      clearForm();
+      document.getElementById('successMsg').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظور | التقارير</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">منظور <span>· Manthoor</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">🏠 الرئيسية</a></li>
+      <li><a href="students.html">👨‍🎓 المبتعثون</a></li>
+      <li><a href="add.html">➕ إضافة</a></li>
+      <li><a href="reports.html" class="active">📊 التقارير</a></li>
+      <li><a href="alerts.html">🔔 التنبيهات</a></li>
+      <li><a href="calculator.html">🧮 الحاسبة</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>📊 التقارير والإحصائيات</h1>
+    <p>تحليل شامل لبيانات المبتعثين</p>
+  </div>
+
+  <div class="main-content">
+
+    <div class="stats-grid">
+      <div class="stat-card yellow">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-value" id="r_total">0</div>
+        <div class="stat-label">إجمالي المبتعثين</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value" id="r_budget">0</div>
+        <div class="stat-label">إجمالي المستحقات / شهر (ريال)</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">🌍</div>
+        <div class="stat-value" id="r_countries">0</div>
+        <div class="stat-label">دول مختلفة</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon">🏫</div>
+        <div class="stat-value" id="r_universities">0</div>
+        <div class="stat-label">جامعة مختلفة</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- STATUS CHART -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">توزيع الحالات</div>
+        </div>
+        <div id="statusChart" style="display:flex; flex-direction:column; gap:14px; margin-top:8px;"></div>
+      </div>
+
+      <!-- COUNTRY CHART -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">توزيع حسب الدولة</div>
+        </div>
+        <div class="chart-container" id="countryChart" style="height:180px;"></div>
+      </div>
+
+    </div>
+
+    <!-- TOP UNIVERSITIES -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">أكثر الجامعات ابتعاثاً</div>
+      </div>
+      <div id="uniChart" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">تصدير التقارير</div>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportCSV()">📥 تصدير CSV</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ طباعة</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const students = JSON.parse(localStorage.getItem('students')) || [];
+
+    const total      = students.length;
+    const countries  = [...new Set(students.map(s => s.country))];
+    const univs      = [...new Set(students.map(s => s.university))];
+    const budget     = students.reduce((sum, s) =>
+                         sum + (parseFloat(s.allowance) || 0), 0);
+
+    document.getElementById('r_total').textContent      = total;
+    document.getElementById('r_budget').textContent     = budget.toLocaleString();
+    document.getElementById('r_countries').textContent  = countries.length;
+    document.getElementById('r_universities').textContent = univs.length;
+
+    // Status bars
+    const statuses = [
+      { key: 'active',    label: 'قيد الدراسة', color: '#22c55e' },
+      { key: 'completed', label: 'أتم الدراسة',  color: '#3b82f6' },
+      { key: 'paused',    label: 'موقف مؤقت',    color: '#f0c040' },
+    ];
+    document.getElementById('statusChart').innerHTML = statuses.map(st => {
+      const count = students.filter(s => s.status === st.key).length;
+      const pct   = total ? Math.round(count / total * 100) : 0;
+      return `
+        <div>
+          <div style="display:flex; justify-content:space-between;
+            margin-bottom:6px; font-size:13px;">
+            <span style="color:rgba(255,255,255,0.7)">${st.label}</span>
+            <span style="color:white; font-weight:600">${count} (${pct}%)</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.07);
+            border-radius:8px; height:10px; overflow:hidden;">
+            <div style="width:${pct}%; height:100%;
+              background:${st.color}; border-radius:8px;
+              transition:width 1s ease;"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // Country chart
+    const countryMap = {};
+    students.forEach(s => {
+      countryMap[s.country] = (countryMap[s.country] || 0) + 1;
+    });
+    const topCountries = Object.entries(countryMap)
+      .sort((a,b) => b[1]-a[1]).slice(0,5);
+    const maxC  = topCountries[0]?.[1] || 1;
+    const colorsC = ['#f0c040','#3b82f6','#22c55e','#ef4444','#a855f7'];
+    document.getElementById('countryChart').innerHTML =
+      topCountries.length ? topCountries.map(([c,v], i) => `
+        <div class="bar-group">
+          <div class="bar-val">${v}</div>
+          <div class="bar" style="height:${Math.round(v/maxC*150)}px;
+            background:${colorsC[i]};"></div>
+          <div class="bar-label">${c}</div>
+        </div>`).join('') :
+      '<div class="empty-state" style="width:100%"><p>لا توجد بيانات</p></div>';
+
+    // University chart
+    const uniMap = {};
+    students.forEach(s => {
+      uniMap[s.university] = (uniMap[s.university] || 0) + 1;
+    });
+    const topUnis = Object.entries(uniMap).sort((a,b) => b[1]-a[1]).slice(0,5);
+    const maxU = topUnis[0]?.[1] || 1;
+    document.getElementById('uniChart').innerHTML =
+      topUnis.length ? topUnis.map(([u,v]) => `
+        <div>
+          <div style="display:flex; justify-content:space-between;
+            margin-bottom:6px; font-size:13px;">
+            <span style="color:rgba(255,255,255,0.7)">${u}</span>
+            <span style="color:white; font-weight:600">${v} مبتعث</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.07);
+            border-radius:8px; height:8px; overflow:hidden;">
+            <div style="width:${Math.round(v/maxU*100)}%; height:100%;
+              background:#f0c040; border-radius:8px;"></div>
+          </div>
+        </div>`).join('') :
+      '<div class="empty-state"><p>لا توجد بيانات</p></div>';
+
+    function exportCSV() {
+      if (!students.length) { alert('لا توجد بيانات'); return; }
+      const csv = 'الاسم,الجامعة,الدولة,التخصص,الحالة,المستحق الشهري\n' +
+        students.map(s =>
+          `${s.name},${s.university},${s.country},${s.major||''},${s.status},${s.allowance||0}`
+        ).join('\n');
+      const blob = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'manthoor_report.csv';
+      a.click();
+    }
+  </script>
+</body>
+</html>

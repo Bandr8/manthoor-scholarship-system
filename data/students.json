@@ -1,0 +1,112 @@
+[
+  {
+    "name": "محمد عبدالله العمري",
+    "university": "جامعة مانشستر",
+    "country": "المملكة المتحدة",
+    "major": "هندسة البرمجيات",
+    "status": "active",
+    "allowance": "12000",
+    "startDate": "2023-09-01",
+    "endDate": "2025-09-01",
+    "notes": "متفوق في الدراسة"
+  },
+  {
+    "name": "سارة أحمد القحطاني",
+    "university": "جورجيا تك",
+    "country": "الولايات المتحدة",
+    "major": "علوم الحاسب",
+    "status": "active",
+    "allowance": "14000",
+    "startDate": "2022-08-15",
+    "endDate": "2024-08-15",
+    "notes": ""
+  },
+  {
+    "name": "فهد سعد الدوسري",
+    "university": "TU Berlin",
+    "country": "ألمانيا",
+    "major": "هندسة الميكاترونيكس",
+    "status": "completed",
+    "allowance": "10000",
+    "startDate": "2021-10-01",
+    "endDate": "2023-10-01",
+    "notes": "تخرج بامتياز"
+  },
+  {
+    "name": "نورة خالد السبيعي",
+    "university": "جامعة ملبورن",
+    "country": "أستراليا",
+    "major": "إدارة الأعمال",
+    "status": "paused",
+    "allowance": "13000",
+    "startDate": "2022-02-01",
+    "endDate": "2025-02-01",
+    "notes": "موقف مؤقت لأسباب صحية"
+  },
+  {
+    "name": "عبدالرحمن ماجد الشهري",
+    "university": "جامعة تورنتو",
+    "country": "كندا",
+    "major": "الذكاء الاصطناعي",
+    "status": "active",
+    "allowance": "11500",
+    "startDate": "2023-01-10",
+    "endDate": "2026-01-10",
+    "notes": ""
+  },
+  {
+    "name": "ريم فيصل الحربي",
+    "university": "جامعة باريس",
+    "country": "فرنسا",
+    "major": "الأدب المقارن",
+    "status": "active",
+    "allowance": "10500",
+    "startDate": "2023-09-15",
+    "endDate": "2025-09-15",
+    "notes": ""
+  },
+  {
+    "name": "تركي عبدالعزيز الغامدي",
+    "university": "جامعة طوكيو",
+    "country": "اليابان",
+    "major": "الروبوتيكس",
+    "status": "active",
+    "allowance": "9500",
+    "startDate": "2022-04-01",
+    "endDate": "2025-04-01",
+    "notes": "يتقن اليابانية"
+  },
+  {
+    "name": "هند محمد البقمي",
+    "university": "جامعة إدنبرة",
+    "country": "المملكة المتحدة",
+    "major": "الطب",
+    "status": "active",
+    "allowance": "15000",
+    "startDate": "2020-09-01",
+    "endDate": "2026-09-01",
+    "notes": "برنامج الطب 6 سنوات"
+  },
+  {
+    "name": "أحمد ناصر العتيبي",
+    "university": "MIT",
+    "country": "الولايات المتحدة",
+    "major": "الهندسة الكهربائية",
+    "status": "completed",
+    "allowance": "16000",
+    "startDate": "2020-09-01",
+    "endDate": "2023-06-01",
+    "notes": "حصل على دكتوراه"
+  },
+  {
+    "name": "لمياء يوسف الزهراني",
+    "university": "جامعة سيدني",
+    "country": "أستراليا",
+    "major": "التمريض",
+    "status": "paused",
+    "allowance": "11000",
+    "startDate": "2022-07-01",
+    "endDate": "2024-07-01",
+    "notes": "موقف مؤقت"
+  }
+]

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظور | التنبيهات</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">منظور <span>· Manthoor</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">🏠 الرئيسية</a></li>
+      <li><a href="students.html">👨‍🎓 المبتعثون</a></li>
+      <li><a href="add.html">➕ إضافة</a></li>
+      <li><a href="reports.html">📊 التقارير</a></li>
+      <li><a href="alerts.html" class="active">🔔 التنبيهات</a></li>
+      <li><a href="calculator.html">🧮 الحاسبة</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>🔔 التنبيهات والمواعيد</h1>
+    <p>متابعة المواعيد المهمة والتنبيهات العاجلة</p>
+  </div>
+
+  <div class="main-content">
+
+    <div class="stats-grid">
+      <div class="stat-card red">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-value" id="urgentCount">0</div>
+        <div class="stat-label">تنبيهات عاجلة</div>
+        <span class="stat-badge badge-down">موقف مؤقت</span>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value" id="endingSoonCount">0</div>
+        <div class="stat-label">ابتعاث ينتهي قريباً</div>
+        <span class="stat-badge badge-warn">خلال 3 أشهر</span>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="completedCount">0</div>
+        <div class="stat-label">أتموا الدراسة</div>
+        <span class="stat-badge badge-up">مكتمل</span>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value" id="totalAlerts">0</div>
+        <div class="stat-label">إجمالي التنبيهات</div>
+        <span class="stat-badge badge-info">كل الأنواع</span>
+      </div>
+    </div>
+
+    <!-- URGENT -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚨 تنبيهات عاجلة — موقف مؤقت</div>
+      </div>
+      <div id="urgentList"></div>
+    </div>
+
+    <!-- ENDING SOON -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚠️ ابتعاث ينتهي خلال 3 أشهر</div>
+      </div>
+      <div id="endingSoonList"></div>
+    </div>
+
+    <!-- ALL STUDENTS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 حالة جميع المبتعثين</div>
+      </div>
+      <div id="allAlerts"></div>
+    </div>
+
+    <!-- ADD ALERT -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">➕ إضافة تنبيه يدوي</div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>عنوان التنبيه</label>
+          <input type="text" id="alertTitle" placeholder="مثال: تجديد إقامة محمد العمري">
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="alertDate">
+        </div>
+        <div class="form-group">
+          <label>الأولوية</label>
+          <select id="alertPriority">
+            <option value="urgent">عاجل</option>
+            <option value="warning">تحذير</option>
+            <option value="normal">عادي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ملاحظة</label>
+          <input type="text" id="alertNote" placeholder="تفاصيل إضافية...">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addAlert()">➕ إضافة التنبيه</button>
+    </div>
+
+    <!-- MANUAL ALERTS -->
+    <div class="card" id="manualAlertsCard" style="display:none">
+      <div class="card-header">
+        <div class="card-title">📌 التنبيهات اليدوية</div>
+      </div>
+      <div id="manualAlertsList"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const students   = JSON.parse(localStorage.getItem('students')) || [];
+    let manualAlerts = JSON.parse(localStorage.getItem('manualAlerts')) || [];
+
+    const urgent     = students.filter(s => s.status === 'paused');
+    const completed  = students.filter(s => s.status === 'completed');
+    const today      = new Date();
+
+    const endingSoon = students.filter(s => {
+      if (!s.endDate) return false;
+      const end  = new Date(s.endDate);
+      const diff = (end - today) / (1000 * 60 * 60 * 24);
+      return diff >= 0 && diff <= 90;
+    });
+
+    document.getElementById('urgentCount').textContent    = urgent.length;
+    document.getElementById('endingSoonCount').textContent = endingSoon.length;
+    document.getElementById('completedCount').textContent  = completed.length;
+    document.getElementById('totalAlerts').textContent =
+      urgent.length + endingSoon.length + manualAlerts.length;
+
+    // Urgent list
+    document.getElementById('urgentList').innerHTML = urgent.length ?
+      urgent.map(s => `
+        <div class="alert-item alert-urgent">
+          <div class="alert-dot" style="background:#ef4444;"></div>
+          <div class="alert-info">
+            <div class="alert-title">${s.name}</div>
+            <div class="alert-time">${s.university} — ${s.country}</div>
+          </div>
+          <span class="pill pill-urgent">موقف مؤقت</span>
+        </div>`).join('') :
+      '<div class="empty-state"><p>لا توجد تنبيهات عاجلة</p></div>';
+
+    // Ending soon
+    document.getElementById('endingSoonList').innerHTML = endingSoon.length ?
+      endingSoon.map(s => {
+        const days = Math.round((new Date(s.endDate) - today) / (1000*60*60*24));
+        return `
+          <div class="alert-item alert-warning">
+            <div class="alert-dot" style="background:#f0c040;"></div>
+            <div class="alert-info">
+              <div class="alert-title">${s.name}</div>
+              <div class="alert-time">ينتهي في ${s.endDate} — بعد ${days} يوم</div>
+            </div>
+            <span class="pill pill-pause">قريباً</span>
+          </div>`;
+      }).join('') :
+      '<div class="empty-state"><p>لا يوجد ابتعاث ينتهي قريباً</p></div>';
+
+    // All students
+    document.getElementById('allAlerts').innerHTML = students.length ?
+      students.map(s => `
+        <div class="alert-item ${
+          s.status === 'paused' ? 'alert-urgent' :
+          s.status === 'active' ? 'alert-normal'  : 'alert-warning'
+        }">
+          <div class="alert-dot" style="background:${
+            s.status === 'paused' ? '#ef4444' :
+            s.status === 'active' ? '#22c55e'  : '#3b82f6'
+          };"></div>
+          <div class="alert-info">
+            <div class="alert-title">${s.name}</div>
+            <div class="alert-time">${s.university} — ${s.country}</div>
+          </div>
+          <span class="pill ${
+            s.status === 'active'    ? 'pill-active' :
+            s.status === 'completed' ? 'pill-done'   : 'pill-urgent'
+          }">${
+            s.status === 'active'    ? 'قيد الدراسة' :
+            s.status === 'completed' ? 'أتم الدراسة' : 'موقف مؤقت'
+          }</span>
+        </div>`).join('') :
+      '<div class="empty-state"><p>لا يوجد مبتعثون</p></div>';
+
+    // Manual alerts
+    function renderManual() {
+      if (!manualAlerts.length) {
+        document.getElementById('manualAlertsCard').style.display = 'none';
+        return;
+      }
+      document.getElementById('manualAlertsCard').style.display = 'block';
+      document.getElementById('manualAlertsList').innerHTML =
+        manualAlerts.map((a, i) => `
+          <div class="alert-item ${
+            a.priority === 'urgent'  ? 'alert-urgent'  :
+            a.priority === 'warning' ? 'alert-warning' : 'alert-normal'
+          }">
+            <div class="alert-dot" style="background:${
+              a.priority === 'urgent'  ? '#ef4444' :
+              a.priority === 'warning' ? '#f0c040' : '#22c55e'
+            };"></div>
+            <div class="alert-info">
+              <div class="alert-title">${a.title}</div>
+              <div class="alert-time">${a.date || 'بدون تاريخ'} ${a.note ? '— ' + a.note : ''}</div>
+            </div>
+            <button class="btn btn-danger" style="padding:5px 12px; font-size:12px"
+              onclick="deleteAlert(${i})">حذف</button>
+          </div>`).join('');
+    }
+
+    function addAlert() {
+      const title    = document.getElementById('alertTitle').value.trim();
+      const date     = document.getElementById('alertDate').value;
+      const priority = document.getElementById('alertPriority').value;
+      const note     = document.getElementById('alertNote').value.trim();
+      if (!title) { alert('أدخل عنوان التنبيه'); return; }
+      manualAlerts.push({ title, date, priority, note });
+      localStorage.setItem('manualAlerts', JSON.stringify(manualAlerts));
+      document.getElementById('alertTitle').value = '';
+      document.getElementById('alertDate').value  = '';
+      document.getElementById('alertNote').value  = '';
+      renderManual();
+    }
+
+    function deleteAlert(i) {
+      manualAlerts.splice(i, 1);
+      localStorage.setItem('manualAlerts', JSON.stringify(manualAlerts));
+      renderManual();
+    }
+
+    renderManual();
+  </script>
+</body>
+</html>

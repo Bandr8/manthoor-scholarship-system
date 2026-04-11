@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول | منظور</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background: radial-gradient(circle at top, #1a2a4a, #0b1220);
+overflow:hidden;
+}
+
+/* خلفية حركة خفيفة */
+.bg-glow{
+position:absolute;
+width:400px;
+height:400px;
+background:#f0c040;
+filter:blur(120px);
+opacity:0.15;
+border-radius:50%;
+animation:move 6s infinite alternate;
+}
+
+@keyframes move{
+0%{transform:translate(-100px,-100px);}
+100%{transform:translate(100px,100px);}
+}
+
+/* الكرت */
+.card{
+width:360px;
+padding:30px;
+border-radius:18px;
+background:rgba(255,255,255,0.06);
+backdrop-filter: blur(12px);
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 20px 60px rgba(0,0,0,0.4);
+color:white;
+z-index:2;
+animation:fadeIn 0.8s ease;
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:10px;
+border:none;
+outline:none;
+background:rgba(255,255,255,0.08);
+color:white;
+transition:0.3s;
+}
+
+.input:focus{
+background:rgba(255,255,255,0.15);
+transform:scale(1.02);
+}
+
+.btn{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#f0c040;
+color:black;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+margin-top:10px;
+}
+
+.btn:hover{
+transform:scale(1.05);
+box-shadow:0 10px 25px rgba(240,192,64,0.3);
+}
+
+.small{
+text-align:center;
+margin-top:15px;
+font-size:12px;
+opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="card">
+<h2>🔐 تسجيل الدخول</h2>
+
+<input id="user" class="input" placeholder="اسم المستخدم">
+<input id="pass" type="password" class="input" placeholder="كلمة المرور">
+
+<button class="btn" onclick="login()">دخول</button>
+
+<div class="small">Admin Panel • Manthoor System</div>
+</div>
+
+<script>
+function login(){
+const u = document.getElementById('user').value;
+const p = document.getElementById('pass').value;
+
+if(u === "admin" && p === "1234"){
+localStorage.setItem("auth","true");
+window.location.href="index.html";
+}else{
+alert("❌ بيانات الدخول غير صحيحة");
+}
+}
+</script>
+
+</body>
+</html>

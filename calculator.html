@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظور | حاسبة المستحقات</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">منظور <span>· Manthoor</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html">🏠 الرئيسية</a></li>
+      <li><a href="students.html">👨‍🎓 المبتعثون</a></li>
+      <li><a href="add.html">➕ إضافة</a></li>
+      <li><a href="reports.html">📊 التقارير</a></li>
+      <li><a href="alerts.html">🔔 التنبيهات</a></li>
+      <li><a href="calculator.html" class="active">🧮 الحاسبة</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-header">
+    <h1>🧮 حاسبة المستحقات</h1>
+    <p>احسب مستحقاتك الشهرية حسب الدولة والوضع العائلي</p>
+  </div>
+
+  <div class="main-content">
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">بيانات الحساب</div>
+        </div>
+
+        <div class="form-group">
+          <label>الدولة</label>
+          <select id="calcCountry" onchange="calculate()">
+            <option value="uk">المملكة المتحدة 🇬🇧</option>
+            <option value="usa">الولايات المتحدة 🇺🇸</option>
+            <option value="germany">ألمانيا 🇩🇪</option>
+            <option value="canada">كندا 🇨🇦</option>
+            <option value="australia">أستراليا 🇦🇺</option>
+            <option value="france">فرنسا 🇫🇷</option>
+            <option value="japan">اليابان 🇯🇵</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>الوضع العائلي</label>
+          <select id="familyStatus" onchange="calculate()">
+            <option value="single">أعزب</option>
+            <option value="married">متزوج</option>
+            <option value="married_kids">متزوج مع أطفال</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>المرحلة الدراسية</label>
+          <select id="studyLevel" onchange="calculate()">
+            <option value="masters">ماجستير</option>
+            <option value="phd">دكتوراه</option>
+            <option value="bachelor">بكالوريوس</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>مدة الابتعاث (سنوات)</label>
+          <input type="number" id="duration" value="2" min="1" max="8"
+            oninput="calculate()">
+        </div>
+
+        <div class="form-group">
+          <label>الراتب الأساسي (ريال شهرياً)</label>
+          <input type="number" id="baseSalary" placeholder="مثال: 3500"
+            oninput="calculate()">
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; margin-top:8px"
+          onclick="calculate()">
+          🧮 احسب المستحقات
+        </button>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">نتيجة الحساب</div>
+          </div>
+          <div id="calcResult">
+            <div class="empty-state">
+              <p>اختر بيانات الحساب لتظهر النتيجة</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:0">
+          <div class="card-header">
+            <div class="card-title">💡 معلومات الدولة</div>
+          </div>
+          <div id="countryInfo"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const countries = {
+      uk:        { name: 'المملكة المتحدة', currency: 'جنيه', rate: 4.9,
+                   base: 1200, housing: 800,  living: 400, ticket: 4000,
+                   info: 'تكلفة المعيشة مرتفعة، خاصة في لندن' },
+      usa:       { name: 'الولايات المتحدة', currency: 'دولار', rate: 3.75,
+                   base: 1500, housing: 1000, living: 500, ticket: 3500,
+                   info: 'تتفاوت التكاليف حسب الولاية بشكل كبير' },
+      germany:   { name: 'ألمانيا', currency: 'يورو', rate: 4.1,
+                   base: 900,  housing: 600,  living: 350, ticket: 3000,
+                   info: 'تكلفة معيشة معقولة مقارنة بأوروبا الغربية' },
+      canada:    { name: 'كندا', currency: 'دولار كندي', rate: 2.8,
+                   base: 1300, housing: 900,  living: 450, ticket: 4000,
+                   info: 'مناخ بارد مع تكاليف معيشة متوسطة' },
+      australia: { name: 'أستراليا', currency: 'دولار أسترالي', rate: 2.5,
+                   base: 1400, housing: 950,  living: 500, ticket: 5000,
+                   info: 'بُعد جغرافي يرفع تكلفة التذاكر' },
+      france:    { name: 'فرنسا', currency: 'يورو', rate: 4.1,
+                   base: 950,  housing: 700,  living: 400, ticket: 2800,
+                   info: 'باريس من أغلى المدن الأوروبية' },
+      japan:     { name: 'اليابان', currency: 'ين', rate: 0.025,
+                   base: 120000, housing: 80000, living: 50000, ticket: 4500,
+                   info: 'مدن آمنة مع نقل عام ممتاز' },
+    };
+
+    const familyBonus = { single: 0, married: 500, married_kids: 900 };
+    const levelBonus  = { masters: 0, phd: 300, bachelor: -200 };
+
+    function calculate() {
+      const key      = document.getElementById('calcCountry').value;
+      const family   = document.getElementById('familyStatus').value;
+      const level    = document.getElementById('studyLevel').value;
+      const duration = parseInt(document.getElementById('duration').value) || 2;
+      const base     = parseFloat(document.getElementById('baseSalary').value) || 0;
+      const c        = countries[key];
+
+      const monthly_foreign = c.base + c.housing + c.living +
+                              familyBonus[family] + levelBonus[level];
+      const monthly_sar     = Math.round(monthly_foreign * c.rate);
+      const total_monthly   = monthly_sar + base;
+      const yearly          = total_monthly * 12;
+      const total_program   = yearly * duration + c.ticket * 2;
+
+      document.getElementById('calcResult').innerHTML = `
+        <div class="calc-result">
+          <div class="calc-row">
+            <span class="label">الراتب الأساسي</span>
+            <span class="value">${base.toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">بدل السكن</span>
+            <span class="value">${Math.round(c.housing * c.rate).toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">بدل المعيشة</span>
+            <span class="value">${Math.round(c.living * c.rate).toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">بدل عائلي</span>
+            <span class="value">${Math.round(familyBonus[family] * c.rate).toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row calc-total" style="margin-top:8px; padding-top:12px;
+            border-top:1px solid rgba(240,192,64,0.3);">
+            <span class="label" style="font-size:15px; color:white">
+              إجمالي شهري
+            </span>
+            <span class="value">${total_monthly.toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">إجمالي سنوي</span>
+            <span class="value">${yearly.toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">تذاكر الطيران (ذهاب وإياب)</span>
+            <span class="value">${(c.ticket * 2).toLocaleString()} ريال</span>
+          </div>
+          <div class="calc-row calc-total" style="margin-top:8px; padding-top:12px;
+            border-top:1px solid rgba(240,192,64,0.3);">
+            <span class="label" style="font-size:16px; color:white; font-weight:700">
+              إجمالي البرنامج (${duration} سنة)
+            </span>
+            <span class="value" style="font-size:22px;">
+              ${total_program.toLocaleString()} ريال
+            </span>
+          </div>
+        </div>`;
+
+      document.getElementById('countryInfo').innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="calc-row">
+            <span class="label">الدولة</span>
+            <span class="value">${c.name}</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">العملة</span>
+            <span class="value">${c.currency}</span>
+          </div>
+          <div class="calc-row">
+            <span class="label">سعر الصرف</span>
+            <span class="value">1 ${c.currency} = ${c.rate} ريال</span>
+          </div>
+          <div style="background:rgba(240,192,64,0.08); border-radius:10px;
+            padding:12px; border:1px solid rgba(240,192,64,0.15);">
+            <div style="font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:4px;">
+              ملاحظة
+            </div>
+            <div style="font-size:14px; color:white;">${c.info}</div>
+          </div>
+        </div>`;
+    }
+
+    calculate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منظور | لوحة التحكم</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">منظور <span>· Manthoor</span></div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">🏠 الرئيسية</a></li>
+      <li><a href="students.html">👨‍🎓 المبتعثون</a></li>
+      <li><a href="add.html">➕ إضافة</a></li>
+      <li><a href="reports.html">📊 التقارير</a></li>
+      <li><a href="alerts.html">🔔 التنبيهات</a></li>
+      <li><a href="calculator.html">🧮 الحاسبة</a></li>
+    </ul>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <h1>لوحة التحكم</h1>
+    <p>مرحباً — هذه نظرة عامة على جميع المبتعثين</p>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card yellow">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-label">إجمالي المبتعثين</div>
+        <span class="stat-badge badge-up" id="totalBadge">جارٍ التحميل...</span>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">📖</div>
+        <div class="stat-value" id="activeCount">0</div>
+        <div class="stat-label">قيد الدراسة</div>
+        <span class="stat-badge badge-up" id="activePct">0%</span>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="doneCount">0</div>
+        <div class="stat-label">أتموا الدراسة</div>
+        <span class="stat-badge badge-info" id="donePct">0%</span>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon">🔔</div>
+        <div class="stat-value" id="alertCount">0</div>
+        <div class="stat-label">تنبيهات عاجلة</div>
+        <span class="stat-badge badge-warn">تحتاج متابعة</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- RECENT STUDENTS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">آخر المبتعثين المضافين</div>
+          <a href="students.html" class="card-action">عرض الكل</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الجامعة</th>
+              <th>الدولة</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="recentTable">
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <p>لا يوجد مبتعثون بعد</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div>
+
+        <!-- CHART -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">توزيع حسب الدولة</div>
+          </div>
+          <div class="chart-container" id="countryChart">
+            <div class="empty-state" style="width:100%">
+              <p>أضف مبتعثين لعرض الرسم البياني</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALERTS PREVIEW -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">أحدث التنبيهات</div>
+            <a href="alerts.html" class="card-action">عرض الكل</a>
+          </div>
+          <div id="alertsPreview">
+            <div class="empty-state">
+              <p>لا توجد تنبيهات</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">إجراءات سريعة</div>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="add.html">
+          <button class="btn btn-primary">➕ إضافة مبتعث جديد</button>
+        </a>
+        <a href="reports.html">
+          <button class="btn btn-secondary">📊 عرض التقارير</button>
+        </a>
+        <a href="calculator.html">
+          <button class="btn btn-secondary">🧮 حاسبة المستحقات</button>
+        </a>
+        <a href="alerts.html">
+          <button class="btn btn-secondary">🔔 إدارة التنبيهات</button>
+        </a>
+        <button class="btn btn-danger" onclick="exportData()">📥 تصدير البيانات</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const students = JSON.parse(localStorage.getItem('students')) || [];
+
+    // Stats
+    const total    = students.length;
+    const active   = students.filter(s => s.status === 'active').length;
+    const done     = students.filter(s => s.status === 'completed').length;
+    const paused   = students.filter(s => s.status === 'paused').length;
+
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('activeCount').textContent = active;
+    document.getElementById('doneCount').textContent = done;
+    document.getElementById('alertCount').textContent = paused;
+    document.getElementById('totalBadge').textContent = total + ' مبتعث مسجل';
+    document.getElementById('activePct').textContent =
+      total ? Math.round(active / total * 100) + '%' : '0%';
+    document.getElementById('donePct').textContent =
+      total ? Math.round(done / total * 100) + '%' : '0%';
+
+    // Recent Table
+    if (students.length > 0) {
+      const recent = [...students].slice(-5).reverse();
+      document.getElementById('recentTable').innerHTML = recent.map(s => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${s.university}</td>
+          <td>${s.country}</td>
+          <td><span class="pill ${
+            s.status === 'active'    ? 'pill-active' :
+            s.status === 'completed' ? 'pill-done'   : 'pill-pause'
+          }">${
+            s.status === 'active'    ? 'قيد الدراسة' :
+            s.status === 'completed' ? 'أتم الدراسة' : 'موقف مؤقت'
+          }</span></td>
+        </tr>`).join('');
+    }
+
+    // Country Chart
+    if (students.length > 0) {
+      const countries = {};
+      students.forEach(s => {
+        countries[s.country] = (countries[s.country] || 0) + 1;
+      });
+      const sorted = Object.entries(countries).sort((a,b) => b[1]-a[1]).slice(0,5);
+      const max    = sorted[0][1];
+      const colors = ['#f0c040','#3b82f6','#22c55e','#ef4444','#a855f7'];
+
+      document.getElementById('countryChart').innerHTML = sorted.map(([c,v], i) => `
+        <div class="bar-group">
+          <div class="bar-val">${v}</div>
+          <div class="bar" style="height:${Math.round(v/max*130)}px; background:${colors[i]};"></div>
+          <div class="bar-label">${c}</div>
+        </div>`).join('');
+    }
+
+    // Alerts Preview
+    const paused_students = students.filter(s => s.status === 'paused').slice(0,3);
+    if (paused_students.length > 0) {
+      document.getElementById('alertsPreview').innerHTML = paused_students.map(s => `
+        <div class="alert-item alert-warning">
+          <div class="alert-dot" style="background:#f0c040;"></div>
+          <div class="alert-info">
+            <div class="alert-title">${s.name}</div>
+            <div class="alert-time">موقف مؤقت — يحتاج متابعة</div>
+          </div>
+          <span class="pill pill-pause">تنبيه</span>
+        </div>`).join('');
+    }
+
+    // Export
+    function exportData() {
+      const data = JSON.parse(localStorage.getItem('students')) || [];
+      if (!data.length) { alert('لا توجد بيانات للتصدير'); return; }
+      const csv  = 'الاسم,الجامعة,الدولة,الحالة\n' +
+        data.map(s => `${s.name},${s.university},${s.country},${s.status}`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = 'manthoor_students.csv';
+      a.click();
+    }
+  </script>
+</body>
+</html>
