@@ -6,7 +6,7 @@
 
 ## 🌐 Live Demo
 
-[🔗 View Live Project](https://YOUR-USERNAME.github.io/manthoor)
+🔗 https://bandr8.github.io/manthoor-scholarship-system/
 
 ---
 
